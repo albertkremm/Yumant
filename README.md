@@ -26,16 +26,6 @@ Markdown & TXT editor for Windows 8.1 and Windows RT 8.1
 
 <img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/d5d713ee-edfd-45d2-adcb-0b9d26357d33" />
 
-## Совместимость
-
-| Среда | Поддержка / назначение |
-|---|---|
-| Windows 8.1 | Основная платформа приложения |
-| Windows RT 8.1 | Поддержка ARM32, в том числе Microsoft Surface RT |
-| Архитектура ARM32 | Целевая конфигурация для Surface RT |
-| Visual Studio 2013 | Среда разработки и сборки |
-| C# 5 / Windows Runtime 8.1 | Ограничения, учитываемые в исходном коде |
-
 ## Лицензии и сторонние материалы
 
 Yumant не связан с Obsidian, iA Writer, Ulysses или компаниями, которые их выпускают, и не одобрен ими.
