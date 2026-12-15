@@ -1,0 +1,80 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.21005.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yumant", "luWrite\Yumant.csproj", "{6E37059B-022C-439D-8B9C-7B8A3C92D094}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|ARM = Debug|ARM
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		luWrite|Any CPU = luWrite|Any CPU
+		luWrite|ARM = luWrite|ARM
+		luWrite|x64 = luWrite|x64
+		luWrite|x86 = luWrite|x86
+		Release|Any CPU = Release|Any CPU
+		Release|ARM = Release|ARM
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+		Surface RT|Any CPU = Surface RT|Any CPU
+		Surface RT|ARM = Surface RT|ARM
+		Surface RT|x64 = Surface RT|x64
+		Surface RT|x86 = Surface RT|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|ARM.ActiveCfg = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|ARM.Build.0 = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|ARM.Deploy.0 = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x64.ActiveCfg = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x64.Build.0 = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x64.Deploy.0 = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x86.ActiveCfg = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x86.Build.0 = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Debug|x86.Deploy.0 = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|Any CPU.Build.0 = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|Any CPU.Deploy.0 = Debug|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|ARM.ActiveCfg = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|ARM.Build.0 = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|ARM.Deploy.0 = Debug|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x64.ActiveCfg = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x64.Build.0 = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x64.Deploy.0 = Debug|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x86.ActiveCfg = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x86.Build.0 = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.luWrite|x86.Deploy.0 = Debug|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|ARM.ActiveCfg = Release|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|ARM.Build.0 = Release|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|ARM.Deploy.0 = Release|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x64.ActiveCfg = Release|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x64.Build.0 = Release|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x64.Deploy.0 = Release|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x86.ActiveCfg = Release|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x86.Build.0 = Release|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Release|x86.Deploy.0 = Release|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|Any CPU.ActiveCfg = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|Any CPU.Build.0 = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|Any CPU.Deploy.0 = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|ARM.ActiveCfg = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|ARM.Build.0 = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|ARM.Deploy.0 = Surface RT|ARM
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x64.ActiveCfg = Surface RT|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x64.Build.0 = Surface RT|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x64.Deploy.0 = Surface RT|x64
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x86.ActiveCfg = Surface RT|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x86.Build.0 = Surface RT|x86
+		{6E37059B-022C-439D-8B9C-7B8A3C92D094}.Surface RT|x86.Deploy.0 = Surface RT|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

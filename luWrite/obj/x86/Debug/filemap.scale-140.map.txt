@@ -1,0 +1,8 @@
+﻿[ResourceMetadata]
+"ResourceId"			"filemap.scale-140"
+"ResourceDimensions"		"scale-140"
+
+[Files]
+"C:\Users\user\Documents\Projects\Yumant_5.2.0.0\luWrite\obj\x86\Debug\filemap.scale-140.pri"			"resources.pri"
+"C:\Users\user\Documents\Projects\Yumant_5.2.0.0\luWrite\obj\x86\Debug\PackageLayout\Assets\Square310x310Logo.scale-140.png"			"Assets\Square310x310Logo.scale-140.png"
+"C:\Users\user\Documents\Projects\Yumant_5.2.0.0\luWrite\obj\x86\Debug\PackageLayout\Assets\SmallLogo.scale-140.png"			"Assets\SmallLogo.scale-140.png"

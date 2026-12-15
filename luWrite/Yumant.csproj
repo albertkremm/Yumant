@@ -1,0 +1,256 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6E37059B-022C-439D-8B9C-7B8A3C92D094}</ProjectGuid>
+    <OutputType>AppContainerExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>yumant</RootNamespace>
+    <AssemblyName>Yumant</AssemblyName>
+    <DefaultLanguage>ru-RU</DefaultLanguage>
+    <TargetPlatformVersion>8.1</TargetPlatformVersion>
+    <MinimumVisualStudioVersion>12</MinimumVisualStudioVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{BC8A1FFA-BEE3-4634-8014-F334798102B3};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <PackageCertificateKeyFile>luWrite_TemporaryKey.pfx</PackageCertificateKeyFile>
+    <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
+    <AppxBundlePlatforms>neutral</AppxBundlePlatforms>
+    <AppxBundle>Never</AppxBundle>
+    <AppxPackageDir>$(ProjectDir)AppPackages\</AppxPackageDir>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ARM\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>ARM</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM'">
+    <OutputPath>bin\ARM\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>ARM</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A reference to the entire .Net Framework and Windows SDK are automatically included -->
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AppInfo.cs" />
+    <Compile Include="YumantLocalization.cs" />
+    <Compile Include="MetroInteractionEffects.cs" />
+    <Compile Include="MainPage.Editor.cs" />
+    <Compile Include="VirtualTextDocument.cs" />
+    <Compile Include="HelpContent.cs" />
+    <Compile Include="AboutContent.cs" />
+    <Compile Include="WebDavBackupService.cs" />
+    <Compile Include="FileGoalSettings.cs" />
+    <Compile Include="YumantDialogs.cs" />
+    <Compile Include="HomePage.DiaryScanner.cs" />
+    <Compile Include="YumantCache.cs" />
+    <Compile Include="HomePage.Statistics.cs" />
+    <Compile Include="HomePage.Summary.cs" />
+    <Compile Include="HomePage.Graph.cs" />
+    <Compile Include="TodayTagsWrapPanel.cs" />
+    <Compile Include="HomePage.xaml.cs">
+      <DependentUpon>HomePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MainPage.Statistics.cs" />
+    <Compile Include="MainPage.xaml.cs">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="WordStatisticsJournal.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+    <Content Include="Assets\about.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\BadgeLogo.scale-180.png" />
+    <Content Include="Assets\Fonts\iAWriterMonoS-Regular.ttf" />
+    <Content Include="Assets\ProjectIcons\book.png" />
+    <Content Include="Assets\ProjectIcons\calendar.png" />
+    <Content Include="Assets\ProjectIcons\document.png" />
+    <Content Include="Assets\ProjectIcons\folder.png" />
+    <Content Include="Assets\ProjectIcons\globe.png" />
+    <Content Include="Assets\ProjectIcons\link.png" />
+    <Content Include="Assets\ProjectIcons\rocket.png" />
+    <Content Include="Assets\ProjectIcons\gift.png" />
+    <Content Include="Assets\ProjectIcons\lightbulb.png" />
+    <Content Include="Assets\ProjectIcons\flag.png" />
+    <Content Include="Assets\ProjectIcons\cloud.png" />
+    <Content Include="Assets\ProjectIcons\chat.png" />
+    <Content Include="Assets\ProjectIcons\chart.png" />
+    <Content Include="Assets\ProjectIcons\archive.png" />
+    <Content Include="Assets\ProjectIcons\finance.png" />
+    <Content Include="Assets\ProjectIcons\writing.png" />
+    <Content Include="Assets\ProjectIcons\food.png" />
+    <Content Include="Assets\ProjectIcons\game.png" />
+    <Content Include="Assets\ProjectIcons\target.png" />
+    <Content Include="Assets\ProjectIcons\tools.png" />
+    <Content Include="Assets\ProjectIcons\science.png" />
+    <Content Include="Assets\ProjectIcons\map.png" />
+    <Content Include="Assets\ProjectIcons\idea.png" />
+    <Content Include="Assets\ProjectIcons\home.png" />
+    <Content Include="Assets\ProjectIcons\heart.png" />
+    <Content Include="Assets\ProjectIcons\briefcase.png" />
+    <Content Include="Assets\ProjectIcons\film.png" />
+    <Content Include="Assets\ProjectIcons\camera.png" />
+    <Content Include="Assets\ProjectIcons\code.png" />
+    <Content Include="Assets\ProjectIcons\music.png" />
+    <Content Include="Assets\ProjectIcons\list.png" />
+    <Content Include="Assets\ProjectIcons\note.png" />
+    <Content Include="Assets\ProjectIcons\person.png" />
+    <Content Include="Assets\ProjectIcons\place.png" />
+    <Content Include="Assets\ProjectIcons\profile.png" />
+    <Content Include="Assets\ProjectIcons\star.png" />
+    <Content Include="Assets\ProjectIcons\laptop.png" />
+    <Content Include="Assets\ProjectIcons\headphones.png" />
+    <Content Include="Assets\ProjectIcons\palette.png" />
+    <Content Include="Assets\ProjectIcons\airplane.png" />
+    <Content Include="Assets\ProjectIcons\school.png" />
+    <Content Include="Assets\ProjectIcons\microscope.png" />
+    <Content Include="Assets\ProjectIcons\newspaper.png" />
+    <Content Include="Assets\ProjectIcons\database.png" />
+    <Content Include="Assets\ProjectIcons\calculator.png" />
+    <Content Include="Assets\ProjectIcons\shield.png" />
+    <Content Include="Assets\ProjectIcons\puzzle.png" />
+    <Content Include="Assets\ProjectIcons\mountain.png" />
+    <Content Include="Assets\ProjectIcons\coffee.png" />
+    <Content Include="Assets\ProjectIcons\language.png" />
+    <Content Include="Assets\ProjectIcons\package.png" />
+    <Content Include="Assets\ProjectIcons\trophy.png" />
+    <Content Include="Assets\help.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\SmallLogo.scale-140.png" />
+    <Content Include="Assets\SmallLogo.scale-180.png" />
+    <Content Include="Assets\Square150x150Logo.scale-100.png" />
+    <Content Include="Assets\Square310x310Logo.scale-100.png" />
+    <Content Include="Assets\Square310x310Logo.scale-140.png" />
+    <Content Include="Assets\Square310x310Logo.scale-180.png" />
+    <Content Include="Assets\Wide310x150Logo.scale-100.png" />
+    <None Include="luWrite_TemporaryKey.pfx" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\Logo.png" />
+    <Content Include="Assets\SplashScreen.scale-100.png" />
+    <Content Include="Assets\StoreLogo.scale-100.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="HomePage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MainPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '12.0' ">
+    <VisualStudioVersion>12.0</VisualStudioVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Surface RT|AnyCPU'">
+    <OutputPath>bin\Surface RT\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Surface RT|ARM'">
+    <OutputPath>bin\ARM\Surface RT\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Surface RT|x64'">
+    <OutputPath>bin\x64\Surface RT\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Surface RT|x86'">
+    <OutputPath>bin\x86\Surface RT\</OutputPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
