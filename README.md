@@ -27,6 +27,9 @@ Markdown & TXT editor for Windows 8.1 and Windows RT 8.1. (Windows 8.1 Store)
 
 <img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/d5d713ee-edfd-45d2-adcb-0b9d26357d33" />
 
+<img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/ccb1a3e1-7437-4a15-983e-56cfabd08684" />
+
+
 ## Лицензии и сторонние материалы
 
 Yumant не связан с Obsidian, iA Writer, Ulysses или компаниями, которые их выпускают, и не одобрен ими.
