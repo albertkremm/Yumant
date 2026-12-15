@@ -1,10 +1,8 @@
+![Logo](luWrite/Assets/Logo.png)
+
 # Yumant
 
-### Markdown & TXT editor for Windows 8.1 and Windows RT 8.1
-
-*A quiet workspace for notes, diary entries and projects.*
-
----
+Markdown & TXT editor for Windows 8.1 and Windows RT 8.1
 
 ## О проекте
 
