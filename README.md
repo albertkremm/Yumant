@@ -27,7 +27,7 @@ Markdown & TXT editor for Windows 8.1 and Windows RT 8.1. (Windows 8.1 Store)
 
 <img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/d5d713ee-edfd-45d2-adcb-0b9d26357d33" />
 
-<img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/ccb1a3e1-7437-4a15-983e-56cfabd08684" />
+<img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/cdd39edf-16f7-40f4-9e5f-4178efe57556" />
 
 
 ## Лицензии и сторонние материалы
