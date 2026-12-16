@@ -10,6 +10,8 @@
 
 It was originally written just for myself because, due to some issues, my Microsoft Surface RT was the only personal device with a keyboard I had left, where I could take notes, write my book, and so on.
 
+At different times, I used iA Writer, Ulysses, and Obsidian, and decided to bring them all together in a single app.
+
 ## Features
 
 - **Markdown and TXT** — edit plain text files and Markdown documents.
