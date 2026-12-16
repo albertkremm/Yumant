@@ -8,6 +8,8 @@
 
 **Yumant** is an editor for Markdown and plain text files for Windows 8.1 & Windows 8.1 RT. Windows Store app ("Tile" app)
 
+It was originally written just for myself because, due to some issues, my Microsoft Surface RT was the only personal device with a keyboard I had left, where I could take notes, write my book, and so on.
+
 ## Features
 
 - **Markdown and TXT** — edit plain text files and Markdown documents.
