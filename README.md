@@ -2,6 +2,8 @@
 
 # Yumant
 
+[English](README.en.md) | [Русский](README.md)
+
 Markdown & TXT editor for Windows 8.1 and Windows RT 8.1. (Windows 8.1 Store)
 
 ## О проекте

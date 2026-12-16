@@ -1,0 +1,52 @@
+![Logo](luWrite/Assets/Logo.png)
+
+# Yumant
+
+[Русский](README.md) | [English](README.en.md)
+
+Markdown & TXT editor for Windows 8.1 and Windows RT 8.1 (Windows 8.1 Store).
+
+## About the Project
+
+**Yumant** is an editor for Markdown and plain text files.
+
+## Features
+
+- **Markdown and TXT** — edit plain text files and Markdown documents.
+- **Journal** — date-based entries and calendar navigation.
+- **Projects and notes** — organize working materials and related notes.
+- **Links between entries** — internal links and a journal link graph.
+- **Statistics and goals** — track writing activity across different periods.
+- **Themes** — dark and light variants, including Sepia and other color schemes.
+- **Two interface languages** — Russian and English (beta).
+
+## Screenshots
+
+<img width="1280" height="719" alt="Screenshot" src="https://github.com/user-attachments/assets/d0f20911-2577-49af-aaa2-0bbb059d2320" />
+<img width="1280" height="719" alt="Screenshot" src="https://github.com/user-attachments/assets/6b161364-9693-4944-8a0f-af9e37065621" />
+
+<img width="1672" height="941" alt="Screenshot" src="https://github.com/user-attachments/assets/b418edcd-f97e-43fb-8f8b-2c047de4dbf2" />
+
+<img width="1280" height="719" alt="Screenshot" src="https://github.com/user-attachments/assets/d5d713ee-edfd-45d2-adcb-0b9d26357d33" />
+
+<img width="1280" height="719" alt="Screenshot" src="https://github.com/user-attachments/assets/cdd39edf-16f7-40f4-9e5f-4178efe57556" />
+
+## Licenses and Third-Party Materials
+
+Yumant is not affiliated with, endorsed by, or sponsored by Obsidian, iA Writer, or Ulysses, or the companies that publish them.
+
+Names and trademarks belong to their respective owners:
+
+- Obsidian — Dynalist Inc.
+- iA Writer — Information Architects AG.
+- Ulysses — Ulysses GmbH & Co. KG.
+
+The **iA Writer Mono S** font is distributed by its copyright holder under the applicable license. The font file is stored separately from the Yumant source code.
+
+# Additional Information
+
+The complete graph is unavailable because it is so heavy that it freezes Windows RT.
+
+Part of the program was generated using the free version of OpenAI GPT-6.
+
+Yumant was named after my first dog, a Rottweiler.
