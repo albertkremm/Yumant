@@ -4,11 +4,10 @@
 
 [English](README.en.md) | [Русский](README.md)
 
-Markdown & TXT editor for Windows 8.1 and Windows RT 8.1. (Windows 8.1 Store)
-
 ## О проекте
 
-**Yumant** —  редактор Markdown и обычных текстовых файлов.
+**Yumant** —  редактор Markdown и обычных текстовых файлов для Windows 8.1 и Windows 8.1 RT.
+Программа в формате Windows Store ("плиточное" приложение).
 
 ## Возможности
 
