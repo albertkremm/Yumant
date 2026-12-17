@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/2010/manifest" xmlns:m2="http://schemas.microsoft.com/appx/2013/manifest">
-  <Identity Name="c37392fe-31e6-4141-b741-3d98c9f4c5d3" Publisher="CN=user" Version="7.1.1.6" />
+  <Identity Name="c37392fe-31e6-4141-b741-3d98c9f4c5d3" Publisher="CN=user" Version="7.1.1.7" />
   <Properties>
     <DisplayName>Yumant</DisplayName>
     <PublisherDisplayName>Albert Kremm</PublisherDisplayName>

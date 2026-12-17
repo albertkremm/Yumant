@@ -185,6 +185,11 @@ namespace Yumant
 
         private async void OnHomePageChanged()
         {
+            // Перед уходом из раздела «Проекты» сохраняем текст боковой заметки,
+            // чтобы раздел «Заметки» сразу увидел созданный корневой файл проекта.
+            if (!IsHomePageSelected("Projects"))
+                await SaveCurrentProjectSidebarNoteAsync();
+
             // Сразу скрываем/показываем индикаторы, не дожидаясь завершения чтения графа.
             UpdateGraphPageChrome();
 
@@ -195,7 +200,14 @@ namespace Yumant
             else if (IsHomePageSelected("Projects"))
             {
                 if (currentProjectFolder != null)
+                {
+                    // The root project note can also be edited from the Notes page.
+                    // Reload it on re-entry so the sidebar never shows stale text or
+                    // overwrites a newer version from the project-notes library.
+                    await SaveCurrentProjectSidebarNoteAsync();
+                    await LoadProjectSidebarNoteAsync(currentProjectFolder);
                     await ShowProjectChaptersAsync(currentProjectFolder);
+                }
                 else
                     await RefreshProjectsFromCacheAsync(null);
             }

@@ -225,21 +225,175 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <AppBarButton Icon="ViewAll" Style="{StaticResource CompactIconAppBarButtonStyle}" x:Name="ProjectsInfoPanelToggleButton" IsCompact="True" Margin="0,0,8,0" Visibility="Collapsed" ToolTipService.ToolTip="Скрыть панель проекта" AutomationProperties.Name="Скрыть панель проекта" Click="ProjectsInfoPanelToggle_Click"/>
                             <AppBarButton Icon="Add" Label="Создать проект, папку или файл" Style="{StaticResource CompactIconAppBarButtonStyle}" x:Name="CreateProjectButton" Margin="0,0,8,0" ToolTipService.ToolTip="Создать проект, папку или файл" AutomationProperties.Name="Создать проект, папку или файл" Click="ProjectsAdd_Click"/>
                             <AppBarButton Icon="Find" Label="Поиск проектов" Style="{StaticResource CompactIconAppBarButtonStyle}" x:Name="ProjectsSearchButton" ToolTipService.ToolTip="Поиск проектов" AutomationProperties.Name="Поиск проектов" Click="ProjectsSearchButton_Click"/>
                         </StackPanel>
                     </Grid>
 
-                    <ScrollViewer Grid.Row="1" Visibility="Visible" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" VerticalScrollMode="Enabled" HorizontalScrollMode="Disabled" IsTabStop="False" Margin="0,15,0,0">
-                        <StackPanel x:Name="ProjectsPanel">
-                            <StackPanel.ChildrenTransitions>
-                                <TransitionCollection>
-                                    <EntranceThemeTransition FromVerticalOffset="10" IsStaggeringEnabled="False"/>
-                                    <RepositionThemeTransition/>
-                                </TransitionCollection>
-                            </StackPanel.ChildrenTransitions>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <Grid x:Name="ProjectsContentGrid" Grid.Row="1" Margin="0,15,0,0" SizeChanged="ProjectsContentGrid_SizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="0"/>
+                        </Grid.RowDefinitions>
+
+                        <ScrollViewer x:Name="ProjectsExplorerScrollViewer" Grid.Row="0" Grid.Column="0" Visibility="Visible" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" VerticalScrollMode="Enabled" HorizontalScrollMode="Disabled" IsTabStop="False">
+                            <StackPanel x:Name="ProjectsPanel">
+                                <StackPanel.ChildrenTransitions>
+                                    <TransitionCollection>
+                                        <EntranceThemeTransition FromVerticalOffset="10" IsStaggeringEnabled="False"/>
+                                        <RepositionThemeTransition/>
+                                    </TransitionCollection>
+                                </StackPanel.ChildrenTransitions>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Border x:Name="ProjectsInfoPanel" Grid.Row="0" Grid.Column="1" Visibility="Collapsed" Margin="12,0,0,0" Background="#FF252A31" BorderBrush="#FF414852" BorderThickness="1" CornerRadius="0" Padding="0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="3"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Background="{StaticResource YumantAccentBrush}"/>
+                                <Grid Grid.Row="1" Margin="13,11,13,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="1"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="1"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="1"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Компактная шапка: значок и крупное название проекта -->
+                                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="56"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="46" Height="46" Background="#FF303640" BorderBrush="#FF59616E" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <Image x:Name="ProjectsInfoIconImage" Width="34" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                            <TextBlock Text="ПРОЕКТ" FontFamily="Segoe UI Semibold" FontSize="11" Foreground="{StaticResource YumantAccentBrush}"/>
+                                            <TextBlock x:Name="ProjectsInfoNameText" Text="Название проекта" FontFamily="Segoe UI Light" FontSize="27" Foreground="#FFECECEC" TextWrapping="Wrap" MaxHeight="66"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Grid.Row="1" Background="#FF414852" VerticalAlignment="Center"/>
+
+                                    <!-- Тип и описание: читаемый кегль, единое выравнивание -->
+                                    <Grid Grid.Row="2" Margin="0,8,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="78"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="ТИП" FontFamily="Segoe UI Semibold" FontSize="11" Foreground="#FFBFC5CE" VerticalAlignment="Center"/>
+                                        <Border Grid.Row="0" Grid.Column="1" Background="#FF303640" BorderBrush="#FF59616E" BorderThickness="1" Padding="8,4" HorizontalAlignment="Left" MaxWidth="260">
+                                            <TextBlock x:Name="ProjectsInfoTypeText" Text="Не указан" FontFamily="Segoe UI Semilight" FontSize="14" Foreground="#FFFFFFFF" TextWrapping="Wrap"/>
+                                        </Border>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="ОПИСАНИЕ" FontFamily="Segoe UI Semibold" FontSize="11" Foreground="#FFBFC5CE" VerticalAlignment="Top" Margin="0,9,0,0"/>
+                                        <TextBlock x:Name="ProjectsInfoDescriptionText" Grid.Row="1" Grid.Column="1" Text="Описание не добавлено" FontFamily="Segoe UI Semilight" FontSize="14" Foreground="#FFE4E7EB" TextWrapping="Wrap" MaxHeight="54" Margin="0,9,0,0"/>
+                                    </Grid>
+
+                                    <Border Grid.Row="3" Background="#FF414852" VerticalAlignment="Center"/>
+
+                                    <!-- Компактный список показателей вместо квадратных карточек -->
+                                    <Grid x:Name="ProjectsInfoTilesGrid" Grid.Row="4" Margin="0,8,0,8">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="36"/>
+                                            <RowDefinition Height="1"/>
+                                            <RowDefinition Height="36"/>
+                                            <RowDefinition Height="1"/>
+                                            <RowDefinition Height="36"/>
+                                            <RowDefinition Height="1"/>
+                                            <RowDefinition Height="46"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border x:Name="ProjectsInfoWordsTile" Grid.Row="0" Background="Transparent" BorderThickness="0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource YumantAccentBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="СЛОВА" Margin="12,0,0,0" FontFamily="Segoe UI Semibold" FontSize="12" Foreground="#FFBFC5CE" VerticalAlignment="Center"/>
+                                                <Viewbox Grid.Column="2" Width="160" Height="30" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="ProjectsInfoWordsText" Text="0" FontFamily="Segoe UI Light" FontSize="25" Foreground="#FFECECEC" TextWrapping="NoWrap" TextAlignment="Right"/>
+                                                </Viewbox>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="#FF414852"/>
+
+                                        <Border x:Name="ProjectsInfoFilesTile" Grid.Row="2" Background="Transparent" BorderThickness="0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource YumantAccentBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="ФАЙЛЫ" Margin="12,0,0,0" FontFamily="Segoe UI Semibold" FontSize="12" Foreground="#FFBFC5CE" VerticalAlignment="Center"/>
+                                                <Viewbox Grid.Column="2" Width="160" Height="30" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="ProjectsInfoFilesText" Text="0" FontFamily="Segoe UI Light" FontSize="25" Foreground="#FFECECEC" TextWrapping="NoWrap" TextAlignment="Right"/>
+                                                </Viewbox>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Grid.Row="3" Background="#FF414852"/>
+
+                                        <Border x:Name="ProjectsInfoPagesTile" Grid.Row="4" Background="Transparent" BorderThickness="0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource YumantAccentBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="СТРАНИЦ" Margin="12,0,0,0" FontFamily="Segoe UI Semibold" FontSize="12" Foreground="#FFBFC5CE" VerticalAlignment="Center"/>
+                                                <Viewbox Grid.Column="2" Width="160" Height="30" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="ProjectsInfoPagesText" Text="0" FontFamily="Segoe UI Light" FontSize="25" Foreground="#FFECECEC" TextWrapping="NoWrap" TextAlignment="Right"/>
+                                                </Viewbox>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Grid.Row="5" Background="#FF414852"/>
+
+                                        <Border x:Name="ProjectsInfoGoalTile" Grid.Row="6" Background="Transparent" BorderThickness="0" IsTapEnabled="True" Tapped="ProjectsInfoGoal_Tapped" ToolTipService.ToolTip="Нажмите, чтобы изменить цель проекта">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource YumantAccentBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="ЦЕЛЬ" Margin="12,0,0,0" FontFamily="Segoe UI Semibold" FontSize="12" Foreground="#FFBFC5CE" VerticalAlignment="Center"/>
+                                                <Viewbox Grid.Column="2" Width="230" Height="32" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,4,0">
+                                                    <TextBlock x:Name="ProjectsInfoGoalValueText" Text="0 / 0 · 0%" FontFamily="Segoe UI Light" FontSize="20" Foreground="{StaticResource YumantAccentBrush}" TextWrapping="NoWrap" TextAlignment="Right"/>
+                                                </Viewbox>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <Border Grid.Row="5" Background="#FF414852" VerticalAlignment="Center"/>
+
+                                    <!-- Поле заметки тянется от плиток до нижнего края панели -->
+                                    <TextBox x:Name="ProjectsInfoNoteTextBox" Grid.Row="6" Margin="3,0,3,0" AcceptsReturn="True" TextWrapping="Wrap" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="#FF20242A" Foreground="#FFECECEC" BorderBrush="#FF555E6B" BorderThickness="1" Padding="10" FontFamily="Segoe UI" FontSize="15" PlaceholderText="Запись по проекту…" TextChanged="ProjectsInfoNoteTextBox_TextChanged"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <TextBox x:Name="ProjectsSearchBox" Visibility="Collapsed" IsTabStop="False" TextChanged="ProjectsSearchBox_TextChanged"/>
                 </Grid>
             </Grid>
@@ -1001,6 +1155,28 @@
                                 <AppBarButton Icon="SaveLocal" Label="Создать копию" IsCompact="False" Style="{StaticResource CompactIconAppBarButtonStyle}" Margin="0,0,12,0" ToolTipService.ToolTip="Создать резервную копию" AutomationProperties.Name="Создать резервную копию" Click="WebDavCreateBackup_Click"/>
                                 <AppBarButton Icon="Sync" Label="Восстановить" IsCompact="False" Style="{StaticResource CompactIconAppBarButtonStyle}" ToolTipService.ToolTip="Восстановить резервную копию" AutomationProperties.Name="Восстановить резервную копию" Click="WebDavRestoreBackup_Click"/>
                             </StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingsLabelStyle}" Text="Показывать этапы и процент синхронизации" FontSize="13" Foreground="#FFFFFFFF" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ToggleSwitch Style="{StaticResource SettingsToggleStyle}" x:Name="WebDavShowProgressToggle" Grid.Column="1" OnContent="" OffContent="" Toggled="WebDavShowProgressToggle_Toggled"/>
+                            </Grid>
+                            <Border x:Name="WebDavProgressPanel" Visibility="Collapsed" Background="#FF242424" BorderBrush="#FF454545" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="WebDavProgressStageText" Text="Ожидание синхронизации" FontFamily="Segoe UI Semibold" FontSize="13" Foreground="{StaticResource YumantAccentBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="WebDavProgressPercentText" Grid.Column="1" Text="0%" FontFamily="Segoe UI Semibold" FontSize="16" Foreground="{StaticResource YumantAccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="WebDavProgressBar" Minimum="0" Maximum="100" Value="0" Height="6" IsIndeterminate="False" Background="#FF3A3A3A" Foreground="{StaticResource YumantAccentBrush}"/>
+                                    <TextBlock x:Name="WebDavProgressDetailText" Text="" FontFamily="Segoe UI" FontSize="11" Foreground="#FFAAAAAA" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
                             <TextBlock Style="{StaticResource SettingsLabelStyle}" x:Name="WebDavStatusText" Text="Последняя копия: ещё не создавалась" FontSize="12" Foreground="#FFAAAAAA" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
                             <TextBlock Style="{StaticResource SettingsLabelStyle}" Text="Хранилище Yumant" FontFamily="Segoe UI" FontSize="14" Foreground="#FFFFFFFF" Margin="0,0,0,5"/>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -103,6 +103,18 @@ namespace Yumant
         private StorageFolder currentProjectNotesFolder;
         private readonly Stack<StorageFolder> projectNotesFolderStack = new Stack<StorageFolder>();
 
+        // Заметка проекта хранится в корне «Заметок из проектов» и связана
+        // с папкой проекта через одноимённый .link-файл.
+        private StorageFolder currentProjectSidebarNoteProjectFolder;
+        private StorageFile currentProjectSidebarNoteFile;
+        private DispatcherTimer projectSidebarNoteSaveTimer;
+        private readonly SemaphoreSlim projectSidebarNoteSaveGate = new SemaphoreSlim(1, 1);
+        private bool isLoadingProjectSidebarNote;
+        private bool projectSidebarNoteDirty;
+        private bool projectInfoPanelVisible = true;
+        private int currentProjectInfoWordCount;
+        private int currentProjectInfoGoalWords;
+
         // Каждое новое построение списка отменяет визуальную часть предыдущего.
         // Это предотвращает задвоение карточек при одновременном обновлении из нескольких событий.
         private int projectsRenderVersion;
@@ -158,6 +170,8 @@ namespace Yumant
         // Защита от повторного запуска синхронизации
         private bool isSyncing;
         private bool isLoadingHomeSettings;
+        private bool isWebDavOperationRunning;
+        private WebDavProgressInfo lastWebDavProgressInfo;
         // Единый лимит дисковых операций для параллельных сканов дневника,
         // проектов и заметок. На Surface RT не создаём три независимые очереди I/O.
         private readonly SemaphoreSlim libraryScanThrottle = new SemaphoreSlim(4, 4);
@@ -987,6 +1001,17 @@ namespace Yumant
             TranslateHomeVisualTree();
             ApplyHomePageOrder();
 
+            object savedProjectInfoVisibility = ReadSetting("Yumant_ShowProjectInfoPanel");
+            bool parsedProjectInfoVisibility;
+            if (savedProjectInfoVisibility != null &&
+                Boolean.TryParse(savedProjectInfoVisibility.ToString(), out parsedProjectInfoVisibility))
+                projectInfoPanelVisible = parsedProjectInfoVisibility;
+
+            projectSidebarNoteSaveTimer = new DispatcherTimer();
+            projectSidebarNoteSaveTimer.Interval = TimeSpan.FromMilliseconds(650);
+            projectSidebarNoteSaveTimer.Tick += ProjectSidebarNoteSaveTimer_Tick;
+            ApplyProjectInfoPanelLayout(false);
+
             // При перелистывании годовых рекордов заново применяем палитру:
             // FlipView создаёт визуальное дерево выбранной страницы отдельно.
             if (RecordsFlipView != null)
@@ -1079,6 +1104,8 @@ namespace Yumant
             UnregisterHomeSearchPane();
             Window.Current.CoreWindow.KeyDown -= HomePage_CoreWindow_KeyDown;
             if (homeClockTimer != null) homeClockTimer.Stop();
+            if (projectSidebarNoteSaveTimer != null) projectSidebarNoteSaveTimer.Stop();
+            var saveProjectSidebarNote = SaveCurrentProjectSidebarNoteAsync();
 
             if (isSettingsCharmRegistered)
             {
@@ -3310,9 +3337,13 @@ namespace Yumant
             if (projectsFolder == null)
                 await RestoreProjectsFolderAsync();
             if (renderVersion != projectsRenderVersion || projectsFolder == null) return;
+            await SaveCurrentProjectSidebarNoteAsync();
             currentProjectFolder = null;
             currentProjectBrowseFolder = null;
             projectBrowseFolderStack.Clear();
+            currentProjectSidebarNoteProjectFolder = null;
+            currentProjectSidebarNoteFile = null;
+            ApplyProjectInfoPanelLayout(false);
             if (ProjectsBackButton != null) ProjectsBackButton.Visibility = Visibility.Visible;
             if (ProjectsPageTitleText != null) ProjectsPageTitleText.Text = YumantLocalization.T("Проекты");
 
@@ -4802,6 +4833,17 @@ namespace Yumant
 
         private FrameworkElement CreateProgressCircle(double percentage, double size)
         {
+            return CreateProgressCircle(
+                percentage,
+                size,
+                GetAccentBrush(),
+                new SolidColorBrush(Color.FromArgb(255, 65, 71, 81)),
+                new SolidColorBrush(Color.FromArgb(255, 236, 236, 236)));
+        }
+
+        private FrameworkElement CreateProgressCircle(double percentage, double size,
+            Brush progressBrush, Brush trackBrush, Brush textBrush)
+        {
             if (percentage < 0) percentage = 0;
             if (percentage > 1) percentage = 1;
 
@@ -4809,15 +4851,16 @@ namespace Yumant
             container.Width = size;
             container.Height = size;
 
+            double strokeThickness = Math.Max(4, size * 0.075);
             Ellipse bg = new Ellipse();
-            bg.Stroke = new SolidColorBrush(Color.FromArgb(255, 65, 71, 81));
-            bg.StrokeThickness = 4;
+            bg.Stroke = trackBrush;
+            bg.StrokeThickness = strokeThickness;
             container.Children.Add(bg);
 
             TextBlock percentText = new TextBlock();
             percentText.Text = Math.Round(percentage * 100).ToString() + "%";
-            percentText.Foreground = new SolidColorBrush(Color.FromArgb(255, 236, 236, 236));
-            percentText.FontSize = 10;
+            percentText.Foreground = textBrush;
+            percentText.FontSize = Math.Max(10, Math.Min(22, size * 0.23));
             percentText.FontFamily = new FontFamily("Segoe UI Semilight");
             percentText.HorizontalAlignment = HorizontalAlignment.Center;
             percentText.VerticalAlignment = VerticalAlignment.Center;
@@ -4828,19 +4871,19 @@ namespace Yumant
                 if (percentage >= 0.999)
                 {
                     Ellipse fg = new Ellipse();
-                    fg.Stroke = GetAccentBrush();
-                    fg.StrokeThickness = 4;
+                    fg.Stroke = progressBrush;
+                    fg.StrokeThickness = strokeThickness;
                     container.Children.Add(fg);
                 }
                 else
                 {
                     Windows.UI.Xaml.Shapes.Path path = new Windows.UI.Xaml.Shapes.Path();
-                    path.Stroke = GetAccentBrush();
-                    path.StrokeThickness = 4;
+                    path.Stroke = progressBrush;
+                    path.StrokeThickness = strokeThickness;
                     path.StrokeStartLineCap = PenLineCap.Flat;
                     path.StrokeEndLineCap = PenLineCap.Flat;
 
-                    double radius = (size / 2.0) - 2;
+                    double radius = (size / 2.0) - (strokeThickness / 2.0);
                     double center = size / 2.0;
                     double angle = percentage * 360.0;
                     double radians = (angle - 90) * Math.PI / 180.0;
@@ -7167,6 +7210,410 @@ namespace Yumant
             await NavigateToProjectBrowseFolderAsync(folder);
         }
 
+        private void ProjectsContentGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            bool projectAvailable = currentProjectFolder != null && projectsFolder != null &&
+                !String.Equals(currentProjectFolder.Path, projectsFolder.Path, StringComparison.OrdinalIgnoreCase);
+            ApplyProjectInfoPanelLayout(projectAvailable);
+        }
+
+        private void ApplyProjectInfoPanelLayout(bool projectAvailable)
+        {
+            if (ProjectsInfoPanel == null || ProjectsContentGrid == null ||
+                ProjectsContentGrid.ColumnDefinitions.Count < 2 ||
+                ProjectsContentGrid.RowDefinitions.Count < 2 ||
+                ProjectsInfoPanelToggleButton == null || ProjectsExplorerScrollViewer == null)
+                return;
+
+            bool verticalLayout = ProjectsContentGrid.ActualHeight > ProjectsContentGrid.ActualWidth;
+            bool showPanel = projectAvailable && projectInfoPanelVisible;
+
+            ProjectsInfoPanelToggleButton.Visibility = projectAvailable
+                ? Visibility.Visible : Visibility.Collapsed;
+            ProjectsInfoPanel.Visibility = showPanel ? Visibility.Visible : Visibility.Collapsed;
+
+            if (verticalLayout)
+            {
+                // В портретной ориентации файловый менеджер сверху, панель проекта снизу.
+                ProjectsContentGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+                ProjectsContentGrid.ColumnDefinitions[1].Width = new GridLength(0);
+                ProjectsContentGrid.RowDefinitions[0].Height = showPanel
+                    ? new GridLength(2, GridUnitType.Star)
+                    : new GridLength(1, GridUnitType.Star);
+                ProjectsContentGrid.RowDefinitions[1].Height = showPanel
+                    ? new GridLength(3, GridUnitType.Star)
+                    : new GridLength(0);
+
+                Grid.SetRow(ProjectsExplorerScrollViewer, 0);
+                Grid.SetColumn(ProjectsExplorerScrollViewer, 0);
+                Grid.SetColumnSpan(ProjectsExplorerScrollViewer, 2);
+                Grid.SetRowSpan(ProjectsExplorerScrollViewer, 1);
+
+                Grid.SetRow(ProjectsInfoPanel, 1);
+                Grid.SetColumn(ProjectsInfoPanel, 0);
+                Grid.SetColumnSpan(ProjectsInfoPanel, 2);
+                Grid.SetRowSpan(ProjectsInfoPanel, 1);
+                ProjectsInfoPanel.Margin = new Thickness(0, 12, 0, 0);
+            }
+            else
+            {
+                // В горизонтальной ориентации сохраняем пропорцию файловый менеджер/панель 60/40.
+                ProjectsContentGrid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+                ProjectsContentGrid.RowDefinitions[1].Height = new GridLength(0);
+                ProjectsContentGrid.ColumnDefinitions[0].Width = showPanel
+                    ? new GridLength(3, GridUnitType.Star)
+                    : new GridLength(1, GridUnitType.Star);
+                ProjectsContentGrid.ColumnDefinitions[1].Width = showPanel
+                    ? new GridLength(2, GridUnitType.Star)
+                    : new GridLength(0);
+
+                Grid.SetRow(ProjectsExplorerScrollViewer, 0);
+                Grid.SetColumn(ProjectsExplorerScrollViewer, 0);
+                Grid.SetColumnSpan(ProjectsExplorerScrollViewer, 1);
+                Grid.SetRowSpan(ProjectsExplorerScrollViewer, 1);
+
+                Grid.SetRow(ProjectsInfoPanel, 0);
+                Grid.SetColumn(ProjectsInfoPanel, 1);
+                Grid.SetColumnSpan(ProjectsInfoPanel, 1);
+                Grid.SetRowSpan(ProjectsInfoPanel, 1);
+                ProjectsInfoPanel.Margin = new Thickness(12, 0, 0, 0);
+            }
+
+            string label = showPanel ? "Скрыть панель проекта" : "Показать панель проекта";
+            ToolTipService.SetToolTip(ProjectsInfoPanelToggleButton, YumantLocalization.T(label));
+            Windows.UI.Xaml.Automation.AutomationProperties.SetName(
+                ProjectsInfoPanelToggleButton, YumantLocalization.T(label));
+        }
+
+        private void ProjectsInfoPanelToggle_Click(object sender, RoutedEventArgs e)
+        {
+            projectInfoPanelVisible = !projectInfoPanelVisible;
+            SaveSetting("Yumant_ShowProjectInfoPanel", projectInfoPanelVisible);
+            bool projectAvailable = currentProjectFolder != null && projectsFolder != null &&
+                !String.Equals(currentProjectFolder.Path, projectsFolder.Path, StringComparison.OrdinalIgnoreCase);
+            ApplyProjectInfoPanelLayout(projectAvailable);
+        }
+
+        private void UpdateProjectInfoPanel(StorageFolder projectFolder, int fileCount, int wordCount, int goalWords)
+        {
+            if (projectFolder == null || ProjectsInfoNameText == null) return;
+
+            ProjectsInfoNameText.Text = projectFolder.Name;
+
+            if (ProjectsInfoIconImage != null)
+            {
+                Image projectIcon = CreateProjectIconImage(GetProjectIcon(projectFolder), 42);
+                ProjectsInfoIconImage.Source = projectIcon.Source;
+            }
+
+            string projectType = GetProjectType(projectFolder);
+            if (ProjectsInfoTypeText != null)
+                ProjectsInfoTypeText.Text = String.IsNullOrWhiteSpace(projectType)
+                    ? YumantLocalization.T("Не указан") : projectType;
+
+            string projectDescription = GetProjectDescription(projectFolder);
+            if (ProjectsInfoDescriptionText != null)
+                ProjectsInfoDescriptionText.Text = String.IsNullOrWhiteSpace(projectDescription)
+                    ? YumantLocalization.T("Описание не добавлено") : projectDescription;
+
+            ProjectsInfoWordsText.Text = wordCount.ToString("N0");
+            ProjectsInfoFilesText.Text = fileCount.ToString("N0");
+
+            // ГОСТ Р 7.0.3-2006: 40 000 печатных знаков — около 22–23
+            // машинописных страниц. Для приблизительного пересчёта слов
+            // используем округлённую оценку около 300 слов на страницу.
+            int approximateBookPages = wordCount <= 0
+                ? 0
+                : (int)Math.Ceiling(wordCount / 300.0);
+            if (ProjectsInfoPagesText != null)
+                ProjectsInfoPagesText.Text = approximateBookPages.ToString("N0");
+
+            if (ProjectsInfoGoalValueText != null)
+            {
+                if (goalWords > 0)
+                {
+                    int goalPercent = (int)Math.Round((double)wordCount * 100.0 / goalWords);
+                    ProjectsInfoGoalValueText.Text = wordCount.ToString("N0") + " / " +
+                        goalWords.ToString("N0") + " · " + goalPercent.ToString() + "%";
+                }
+                else
+                {
+                    ProjectsInfoGoalValueText.Text = wordCount.ToString("N0") + " / —";
+                }
+            }
+
+            currentProjectInfoWordCount = wordCount;
+            currentProjectInfoGoalWords = goalWords;
+        }
+
+        private void ProjectsInfoGoal_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            if (currentProjectFolder == null || projectsFolder == null ||
+                String.Equals(currentProjectFolder.Path, projectsFolder.Path, StringComparison.OrdinalIgnoreCase))
+                return;
+            e.Handled = true;
+            var ignored = SetProjectGoalAsyncFromInfoPanel();
+        }
+
+        private async Task SetProjectGoalAsyncFromInfoPanel()
+        {
+            if (currentProjectFolder != null)
+                await SetProjectGoalAsync(currentProjectFolder);
+        }
+
+        private void ProjectsInfoNoteTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (isLoadingProjectSidebarNote || currentProjectSidebarNoteProjectFolder == null ||
+                ProjectsInfoNoteTextBox == null || projectSidebarNoteSaveTimer == null)
+                return;
+
+            projectSidebarNoteDirty = true;
+            projectSidebarNoteSaveTimer.Stop();
+            projectSidebarNoteSaveTimer.Start();
+        }
+
+        private async void ProjectSidebarNoteSaveTimer_Tick(object sender, object e)
+        {
+            if (projectSidebarNoteSaveTimer != null)
+                projectSidebarNoteSaveTimer.Stop();
+            await SaveCurrentProjectSidebarNoteAsync();
+        }
+
+        private async Task<StorageFolder> GetExistingProjectNotesFolderAsync()
+        {
+            if (projectNotesRootFolder == null)
+            {
+                try
+                {
+                    object token = ReadSetting(ProjectNotesRootTokenKey);
+                    if (token != null)
+                        projectNotesRootFolder = await StorageApplicationPermissions.FutureAccessList.GetFolderAsync(token.ToString());
+                }
+                catch { projectNotesRootFolder = null; }
+            }
+
+            if (projectNotesRootFolder == null)
+            {
+                try
+                {
+                    object legacyToken = ReadSetting(LegacyProjectNotesRootTokenKey);
+                    if (legacyToken != null)
+                    {
+                        StorageFolder legacy = await StorageApplicationPermissions.FutureAccessList.GetFolderAsync(legacyToken.ToString());
+                        if (legacy != null)
+                        {
+                            try
+                            {
+                                StorageFolder parent = await legacy.GetParentAsync();
+                                projectNotesRootFolder = parent ?? legacy;
+                            }
+                            catch { projectNotesRootFolder = legacy; }
+                        }
+                    }
+                }
+                catch { projectNotesRootFolder = null; }
+            }
+
+            if (projectNotesRootFolder == null) return null;
+            try
+            {
+                return await projectNotesRootFolder.GetFolderAsync(ProjectNotesFolderName);
+            }
+            catch { return null; }
+        }
+
+        private async Task<StorageFile> FindProjectRootNoteAsync(StorageFolder notesFolder, StorageFolder projectFolder)
+        {
+            if (notesFolder == null || projectFolder == null) return null;
+            IReadOnlyList<StorageFile> files;
+            try { files = await notesFolder.GetFilesAsync(); }
+            catch { return null; }
+
+            foreach (StorageFile linkFile in files)
+            {
+                if (!linkFile.Name.EndsWith(".link", StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    string linkedPath = (await FileIO.ReadTextAsync(linkFile)).Trim();
+                    if (!String.Equals(linkedPath, projectFolder.Path, StringComparison.OrdinalIgnoreCase)) continue;
+                    string noteName = linkFile.Name.Substring(0, linkFile.Name.Length - ".link".Length);
+                    return await notesFolder.GetFileAsync(noteName);
+                }
+                catch { }
+            }
+            return null;
+        }
+
+        private async Task UpdateProjectRootNoteLinkAsync(string oldProjectPath, StorageFolder renamedProjectFolder)
+        {
+            if (String.IsNullOrWhiteSpace(oldProjectPath) || renamedProjectFolder == null) return;
+            StorageFolder notesFolder = await GetExistingProjectNotesFolderAsync();
+            if (notesFolder == null) return;
+
+            IReadOnlyList<StorageFile> files;
+            try { files = await notesFolder.GetFilesAsync(); }
+            catch { return; }
+
+            foreach (StorageFile linkFile in files)
+            {
+                if (!linkFile.Name.EndsWith(".link", StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    string linkedPath = (await FileIO.ReadTextAsync(linkFile)).Trim();
+                    if (!String.Equals(linkedPath, oldProjectPath, StringComparison.OrdinalIgnoreCase)) continue;
+                    await FileIO.WriteTextAsync(linkFile, renamedProjectFolder.Path);
+                    return;
+                }
+                catch { }
+            }
+        }
+
+        private async Task<StorageFile> GetOrCreateProjectRootNoteAsync(StorageFolder projectFolder)
+        {
+            if (projectFolder == null) return null;
+            StorageFolder notesFolder = await GetProjectNotesFolderAsync();
+            if (notesFolder == null) return null;
+
+            StorageFile linkedNote = await FindProjectRootNoteAsync(notesFolder, projectFolder);
+            if (linkedNote != null) return linkedNote;
+
+            string baseName = Regex.Replace(projectFolder.Name, @"[^\p{L}\p{N}_ -]", "_").Trim();
+            if (String.IsNullOrWhiteSpace(baseName)) baseName = "Проект";
+            if (baseName.Length > 72) baseName = baseName.Substring(0, 72).Trim();
+            string preferredName = baseName + ".md";
+            StorageFile noteFile = null;
+            bool preferredNameAlreadyExists = false;
+
+            // Сначала проверяем, занято ли обычное имя. Отдельный catch здесь
+            // намеренно не содержит await: компилятор VS2013 использует C# 5.
+            try
+            {
+                StorageFile existing = await notesFolder.GetFileAsync(preferredName);
+                preferredNameAlreadyExists = (existing != null);
+            }
+            catch
+            {
+                // Файл обычно отсутствует. Создание будет выполнено ниже.
+            }
+
+            if (preferredNameAlreadyExists)
+            {
+                // Не перезаписываем обычную заметку пользователя с совпавшим именем.
+                string fallbackName = CreateProjectNoteFileNameForPath(projectFolder.Path, projectFolder.Name);
+                noteFile = await notesFolder.CreateFileAsync(
+                    fallbackName, CreationCollisionOption.OpenIfExists);
+            }
+            else
+            {
+                bool preferredCreationFailed = false;
+                try
+                {
+                    noteFile = await notesFolder.CreateFileAsync(
+                        preferredName, CreationCollisionOption.OpenIfExists);
+                }
+                catch
+                {
+                    // Запоминаем необходимость резервного имени и выполняем await
+                    // уже после catch, что совместимо с C# 5.
+                    preferredCreationFailed = true;
+                }
+
+                if (preferredCreationFailed)
+                {
+                    string fallbackName = CreateProjectNoteFileNameForPath(projectFolder.Path, projectFolder.Name);
+                    noteFile = await notesFolder.CreateFileAsync(
+                        fallbackName, CreationCollisionOption.OpenIfExists);
+                }
+            }
+
+            if (noteFile == null) return null;
+            StorageFile link = await notesFolder.CreateFileAsync(
+                noteFile.Name + ".link", CreationCollisionOption.ReplaceExisting);
+            await FileIO.WriteTextAsync(link, projectFolder.Path);
+            return noteFile;
+        }
+
+        private async Task LoadProjectSidebarNoteAsync(StorageFolder projectFolder)
+        {
+            if (projectSidebarNoteSaveTimer != null)
+                projectSidebarNoteSaveTimer.Stop();
+
+            isLoadingProjectSidebarNote = true;
+            projectSidebarNoteDirty = false;
+            currentProjectSidebarNoteProjectFolder = projectFolder;
+            currentProjectSidebarNoteFile = null;
+            if (ProjectsInfoNoteTextBox != null)
+                ProjectsInfoNoteTextBox.Text = String.Empty;
+
+            try
+            {
+                StorageFolder notesFolder = await GetExistingProjectNotesFolderAsync();
+                StorageFile noteFile = await FindProjectRootNoteAsync(notesFolder, projectFolder);
+                if (noteFile != null)
+                {
+                    string content = await FileIO.ReadTextAsync(noteFile);
+                    currentProjectSidebarNoteFile = noteFile;
+                    if (ProjectsInfoNoteTextBox != null)
+                        ProjectsInfoNoteTextBox.Text = content;
+                }
+            }
+            catch { }
+            finally
+            {
+                isLoadingProjectSidebarNote = false;
+                projectSidebarNoteDirty = false;
+            }
+        }
+
+        private async Task SaveCurrentProjectSidebarNoteAsync()
+        {
+            if (projectSidebarNoteSaveTimer != null)
+                projectSidebarNoteSaveTimer.Stop();
+            if (isLoadingProjectSidebarNote || !projectSidebarNoteDirty ||
+                currentProjectSidebarNoteProjectFolder == null || ProjectsInfoNoteTextBox == null)
+                return;
+
+            StorageFolder targetProject = currentProjectSidebarNoteProjectFolder;
+            string content = ProjectsInfoNoteTextBox.Text ?? String.Empty;
+            if (currentProjectSidebarNoteFile == null && String.IsNullOrWhiteSpace(content))
+            {
+                projectSidebarNoteDirty = false;
+                return;
+            }
+
+            bool savedSuccessfully = false;
+            await projectSidebarNoteSaveGate.WaitAsync();
+            try
+            {
+                StorageFile noteFile = currentProjectSidebarNoteFile;
+                if (noteFile == null)
+                    noteFile = await GetOrCreateProjectRootNoteAsync(targetProject);
+                if (noteFile != null)
+                {
+                    await FileIO.WriteTextAsync(noteFile, content);
+                    savedSuccessfully = true;
+                    if (currentProjectSidebarNoteProjectFolder != null &&
+                        String.Equals(currentProjectSidebarNoteProjectFolder.Path, targetProject.Path, StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentProjectSidebarNoteFile = noteFile;
+                        projectSidebarNoteDirty = !String.Equals(
+                            ProjectsInfoNoteTextBox.Text ?? String.Empty, content, StringComparison.Ordinal);
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                projectSidebarNoteSaveGate.Release();
+            }
+
+            if (savedSuccessfully && projectSidebarNoteDirty && projectSidebarNoteSaveTimer != null)
+            {
+                projectSidebarNoteSaveTimer.Stop();
+                projectSidebarNoteSaveTimer.Start();
+            }
+        }
+
         private async Task ShowProjectChaptersAsync(StorageFolder projectFolder)
         {
             if (projectFolder == null) return;
@@ -7174,10 +7621,13 @@ namespace Yumant
                 String.Equals(currentProjectFolder.Path, projectFolder.Path, StringComparison.OrdinalIgnoreCase);
             if (!sameProject)
             {
+                await SaveCurrentProjectSidebarNoteAsync();
                 currentProjectFolder = projectFolder;
                 currentProjectBrowseFolder = projectFolder;
                 projectBrowseFolderStack.Clear();
                 projectBrowseFolderStack.Push(projectFolder);
+                currentProjectSidebarNoteProjectFolder = null;
+                currentProjectSidebarNoteFile = null;
             }
             if (currentProjectBrowseFolder == null) currentProjectBrowseFolder = projectFolder;
             if (projectBrowseFolderStack.Count == 0) projectBrowseFolderStack.Push(currentProjectBrowseFolder);
@@ -7195,6 +7645,9 @@ namespace Yumant
 
             bool isRoot = projectsFolder != null &&
                 String.Equals(projectFolder.Path, projectsFolder.Path, StringComparison.OrdinalIgnoreCase);
+            ApplyProjectInfoPanelLayout(!isRoot);
+            if (!isRoot && !sameProject)
+                await LoadProjectSidebarNoteAsync(projectFolder);
             await RegisterLastOpenedProjectFileAsync(projectFolder, isRoot);
             if (renderVersion != projectsRenderVersion) return;
 
@@ -7242,6 +7695,8 @@ namespace Yumant
                 VerticalAlignment = VerticalAlignment.Center
             });
             int projectGoal = isRoot ? 0 : GetProjectGoal(projectFolder);
+            if (!isRoot)
+                UpdateProjectInfoPanel(projectFolder, cachedFiles.Count, totalWords, projectGoal);
             if (projectGoal > 0)
             {
                 TextBlock goalText = new TextBlock
@@ -7557,8 +8012,11 @@ namespace Yumant
             try { Windows.Security.Credentials.PasswordCredential credential = new Windows.Security.Credentials.PasswordVault().Retrieve("Yumant.WebDav", WebDavUserTextBox.Text); credential.RetrievePassword(); WebDavPasswordBox.Password = credential.Password; } catch { }
             WebDavRemoteFolderTextBox.Text = ReadStringSetting("WebDavRemoteFolder", "YumantBackups");
             WebDavAutoBackupToggle.IsOn = ReadBooleanSetting("WebDavAutoBackup", false);
+            if (WebDavShowProgressToggle != null)
+                WebDavShowProgressToggle.IsOn = ReadBooleanSetting("WebDavShowProgress", true);
             string date = ReadStringSetting("WebDavLastBackupDate", "");
             WebDavStatusText.Text = YumantLocalization.T(String.IsNullOrEmpty(date) ? "Последняя копия: ещё не создавалась" : "Последняя копия: ") + (String.IsNullOrEmpty(date) ? String.Empty : date);
+            RefreshWebDavProgressVisibility();
         }
 
         private void SaveWebDavSettings()
@@ -7587,50 +8045,165 @@ namespace Yumant
         }
 
         private void WebDavAutoBackupToggle_Toggled(object sender, RoutedEventArgs e)
-        { if (!isLoadingHomeSettings && WebDavAutoBackupToggle != null) SaveSetting("WebDavAutoBackup", WebDavAutoBackupToggle.IsOn); }
+        {
+            if (!isLoadingHomeSettings && WebDavAutoBackupToggle != null)
+                SaveSetting("WebDavAutoBackup", WebDavAutoBackupToggle.IsOn);
+        }
+
+        private void WebDavShowProgressToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (WebDavShowProgressToggle == null) return;
+            SaveSetting("WebDavShowProgress", WebDavShowProgressToggle.IsOn);
+            RefreshWebDavProgressVisibility();
+        }
+
+        private void RefreshWebDavProgressVisibility()
+        {
+            if (WebDavProgressPanel == null) return;
+            bool show = WebDavShowProgressToggle == null
+                ? ReadBooleanSetting("WebDavShowProgress", true)
+                : WebDavShowProgressToggle.IsOn;
+            WebDavProgressPanel.Visibility = show && lastWebDavProgressInfo != null
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        private IProgress<WebDavProgressInfo> CreateWebDavProgressReporter()
+        {
+            return new Progress<WebDavProgressInfo>(delegate(WebDavProgressInfo info)
+            {
+                UpdateWebDavProgressDisplay(info);
+            });
+        }
+
+        private void UpdateWebDavProgressDisplay(WebDavProgressInfo info)
+        {
+            if (info == null) return;
+            lastWebDavProgressInfo = info;
+
+            if (WebDavProgressStageText != null)
+                WebDavProgressStageText.Text = YumantLocalization.T(info.Stage);
+            if (WebDavProgressPercentText != null)
+                WebDavProgressPercentText.Text = info.Percent.ToString() + "%";
+            if (WebDavProgressBar != null)
+            {
+                WebDavProgressBar.Value = info.Percent;
+                WebDavProgressBar.Foreground = GetAccentBrush();
+            }
+            if (WebDavProgressDetailText != null)
+            {
+                string count = info.TotalFiles > 0
+                    ? "Файлов: " + info.CompletedFiles.ToString() + " из " + info.TotalFiles.ToString()
+                    : String.Empty;
+                if (!String.IsNullOrEmpty(info.Detail))
+                    count = String.IsNullOrEmpty(count) ? info.Detail : count + " · " + info.Detail;
+                WebDavProgressDetailText.Text = count;
+            }
+            RefreshWebDavProgressVisibility();
+        }
+
+        private void BeginWebDavProgress(string stage)
+        {
+            UpdateWebDavProgressDisplay(new WebDavProgressInfo(stage, "Подготовка операции", 0, 0, 0));
+        }
+
+        private void SetWebDavProgressError(Exception ex)
+        {
+            int percent = lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.Percent;
+            int completed = lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.CompletedFiles;
+            int total = lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.TotalFiles;
+            UpdateWebDavProgressDisplay(new WebDavProgressInfo("Ошибка синхронизации", ex == null ? "Неизвестная ошибка" : ex.Message, percent, completed, total));
+        }
 
         private async void WebDavCreateBackup_Click(object sender, RoutedEventArgs e)
-        { await CreateWebDavBackupAsync(); }
+        {
+            await CreateWebDavBackupAsync();
+        }
 
         private async Task CreateWebDavBackupAsync()
         {
+            if (isWebDavOperationRunning) return;
+            isWebDavOperationRunning = true;
             try
             {
+                BeginWebDavProgress("Подготовка резервной копии WebDAV");
                 if (WebDavUrlTextBox == null) return;
                 SaveWebDavSettings();
                 if (String.IsNullOrWhiteSpace(WebDavUrlTextBox.Text)) throw new Exception("Укажи адрес WebDAV.");
                 Dictionary<string, StorageFolder> roots = await GetWebDavBackupRootsAsync();
                 if (roots.Count == 0) throw new Exception("Сначала выбери папки Дневника, Проектов и/или Заметок.");
-                if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Создание резервной копии…");
-                using (WebDavBackupService service = new WebDavBackupService(WebDavUrlTextBox.Text, WebDavUserTextBox.Text, WebDavPasswordBox.Password))
+                if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Создание резервной копии WebDAV…");
+                using (WebDavBackupService service = new WebDavBackupService(WebDavUrlTextBox.Text, WebDavUserTextBox.Text, WebDavPasswordBox.Password, CreateWebDavProgressReporter()))
                 {
                     string remote = await service.CreateBackupAsync(WebDavRemoteFolderTextBox.Text, roots);
                     SaveSetting("WebDavLastBackupPath", remote);
-                    string date = DateTime.Now.ToString("dd.MM.yyyy HH:mm"); SaveSetting("WebDavLastBackupDate", date);
+                    string date = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+                    SaveSetting("WebDavLastBackupDate", date);
+                    UpdateWebDavProgressDisplay(new WebDavProgressInfo("Резервная копия завершена", "Все файлы переданы на сервер", 100,
+                        lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.TotalFiles,
+                        lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.TotalFiles));
                     if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Последняя копия: ") + date;
                 }
             }
-            catch (Exception ex) { if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Ошибка WebDAV: ") + ex.Message; }
+            catch (Exception ex)
+            {
+                SetWebDavProgressError(ex);
+                if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Ошибка WebDAV: ") + ex.Message;
+            }
+            finally
+            {
+                isWebDavOperationRunning = false;
+            }
         }
 
         private async void WebDavRestoreBackup_Click(object sender, RoutedEventArgs e)
         {
+            if (isWebDavOperationRunning) return;
             try
             {
                 SaveWebDavSettings();
                 string remote = ReadStringSetting("WebDavLastBackupPath", "");
                 if (String.IsNullOrWhiteSpace(remote)) throw new Exception("На этом устройстве ещё нет сохранённого пути резервной копии. Сначала создай копию здесь.");
                 Windows.UI.Popups.MessageDialog confirm = new Windows.UI.Popups.MessageDialog(YumantLocalization.T("Файлы из последней копии будут восстановлены поверх одноимённых файлов. Остальные файлы не удаляются."), YumantLocalization.T("Восстановление WebDAV"));
-                confirm.Commands.Add(new Windows.UI.Popups.UICommand(YumantLocalization.T("Восстановить"))); confirm.Commands.Add(new Windows.UI.Popups.UICommand(YumantLocalization.T("Отмена"))); confirm.DefaultCommandIndex = 1; confirm.CancelCommandIndex = 1;
-                Windows.UI.Popups.IUICommand choice = await confirm.ShowAsync(); if (choice == null || choice.Label != YumantLocalization.T("Восстановить")) return;
+                confirm.Commands.Add(new Windows.UI.Popups.UICommand(YumantLocalization.T("Восстановить")));
+                confirm.Commands.Add(new Windows.UI.Popups.UICommand(YumantLocalization.T("Отмена")));
+                confirm.DefaultCommandIndex = 1;
+                confirm.CancelCommandIndex = 1;
+                Windows.UI.Popups.IUICommand choice = await confirm.ShowAsync();
+                if (choice == null || choice.Label != YumantLocalization.T("Восстановить")) return;
+
                 Dictionary<string, StorageFolder> roots = await GetWebDavBackupRootsAsync();
                 if (roots.Count == 0) throw new Exception("Не найдены локальные папки для восстановления.");
-                WebDavStatusText.Text = YumantLocalization.T("Восстановление резервной копии…");
-                using (WebDavBackupService service = new WebDavBackupService(WebDavUrlTextBox.Text, WebDavUserTextBox.Text, WebDavPasswordBox.Password)) await service.RestoreBackupAsync(remote, roots);
-                WebDavStatusText.Text = YumantLocalization.T("Резервная копия восстановлена: ") + ReadStringSetting("WebDavLastBackupDate", "");
-                await RefreshHomeFromCacheAsync();
+                if (isWebDavOperationRunning) return;
+                isWebDavOperationRunning = true;
+                BeginWebDavProgress("Подготовка восстановления WebDAV");
+                if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Восстановление резервной копии WebDAV…");
+                try
+                {
+                    using (WebDavBackupService service = new WebDavBackupService(WebDavUrlTextBox.Text, WebDavUserTextBox.Text, WebDavPasswordBox.Password, CreateWebDavProgressReporter()))
+                    {
+                        await service.RestoreBackupAsync(remote, roots);
+                    }
+                    UpdateWebDavProgressDisplay(new WebDavProgressInfo("Восстановление завершено", "Все файлы обработаны", 100,
+                        lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.TotalFiles,
+                        lastWebDavProgressInfo == null ? 0 : lastWebDavProgressInfo.TotalFiles));
+                    if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Резервная копия восстановлена: ") + ReadStringSetting("WebDavLastBackupDate", "");
+                    await RefreshHomeFromCacheAsync();
+                }
+                finally
+                {
+                    isWebDavOperationRunning = false;
+                }
             }
-            catch (Exception ex) { WebDavStatusText.Text = YumantLocalization.T("Ошибка восстановления: ") + ex.Message; }
+            catch (Exception ex)
+            {
+                SetWebDavProgressError(ex);
+                if (WebDavStatusText != null) WebDavStatusText.Text = YumantLocalization.T("Ошибка восстановления: ") + ex.Message;
+            }
+            finally
+            {
+                isWebDavOperationRunning = false;
+            }
         }
 
         private async Task EnsureProjectNotesRootAsync()
@@ -8500,6 +9073,7 @@ namespace Yumant
                      currentProjectBrowseFolder.Path.TrimEnd('\\', '/').StartsWith(oldPath + "\\", StringComparison.OrdinalIgnoreCase));
                 await folder.RenameAsync(name, NameCollisionOption.FailIfExists);
                 StorageFolder renamed = await parent.GetFolderAsync(name);
+                await UpdateProjectRootNoteLinkAsync(oldPath, renamed);
                 string newKey = GetProjectSettingsKey(renamed);
                 string[] prefixes = new string[] { "Yumant_ProjectType_", "Yumant_ProjectDescription_", "Yumant_ProjectIcon_", "Yumant_ProjectGoal_", "Yumant_ProjectGoalNotified_" };
                 foreach (string prefix in prefixes)
