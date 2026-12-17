@@ -21,6 +21,20 @@ At different times, I used iA Writer, Ulysses, and Obsidian, and decided to brin
 - **Statistics and goals** — track writing activity across different periods.
 - **Themes** — dark and light variants, including Sepia and other color schemes.
 - **Two interface languages** — Russian and English (beta).
+- **Sentence Focus** — highlights the active sentence and de-emphasizes the rest of the editor.
+- **Typewriter Mode** — keeps the caret line centered in the editor while typing.
+
+### Sentence Focus
+
+**Sentence Focus** highlights the current sentence while making the rest of the document less prominent. The highlight automatically follows the caret or moves with the selection and does not change the document itself. Enable or disable it with the **Focus** command in the command bar or with **Ctrl + Alt + Shift + F**.
+
+It is especially useful for proofreading and writing long texts: the full document stays visible, but attention remains on one sentence. The sentence boundaries are recalculated automatically after text edits or changes to punctuation.
+
+### Typewriter Mode
+
+**Typewriter Mode** scrolls the editor so the caret line stays in the vertical center of the visible area. Extra space is added above and below the text, allowing the first and last lines to reach the center as well.
+
+Enable or disable it with the setting in the editor options or with **Ctrl + T**. The mode is preserved between sessions. When you manually scroll with the wheel or a touch gesture, the editor temporarily switches to reading scroll: the caret is hidden and scrolling remains available; tapping a text line returns to typing mode.
 
 ## Screenshots
 
